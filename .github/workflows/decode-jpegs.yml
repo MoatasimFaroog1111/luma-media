@@ -1,0 +1,34 @@
+name: Decode JPEGs
+on:
+  push:
+    paths:
+      - "b64/**"
+  workflow_dispatch:
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Decode base64 to JPEG
+        run: |
+          mkdir -p jpg
+          for f in b64/*.b64.txt; do
+            [ -e "$f" ] || continue
+            dest="jpg/$(basename "$f" .b64.txt)"
+            base64 -d "$f" > "$dest"
+            echo "decoded $dest $(file -b "$dest") $(wc -c < "$dest") bytes"
+          done
+          ls -la jpg
+      - name: Commit JPEGs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add jpg/*.jpg
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Add decoded JPEG product images"
+            git push
+          fi

@@ -1,8 +1,5 @@
 name: Decode JPEGs
 on:
-  push:
-    paths:
-      - "b64/**"
   workflow_dispatch:
 jobs:
   decode:

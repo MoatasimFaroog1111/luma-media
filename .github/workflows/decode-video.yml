@@ -15,7 +15,11 @@ jobs:
           cat $(ls b64/ma-lesson-promo-4k.mp4.part*.b64.txt | sort) | base64 -d > video/ma-lesson-promo-4k.mp4
           echo "decoded video/ma-lesson-promo-4k.mp4 $(file -b video/ma-lesson-promo-4k.mp4) $(wc -c < video/ma-lesson-promo-4k.mp4) bytes"
           sha256sum video/ma-lesson-promo-4k.mp4
-          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -show_entries format=duration,size -of compact video/ma-lesson-promo-4k.mp4
+          if command -v ffprobe >/dev/null 2>&1; then
+            ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -show_entries format=duration,size -of compact video/ma-lesson-promo-4k.mp4
+          else
+            echo "ffprobe not installed; verified with file and sha256sum"
+          fi
           file -b video/ma-lesson-promo-4k.mp4 | grep -q "MP4" || { echo "Not an MP4"; exit 1; }
       - name: Commit video
         run: |

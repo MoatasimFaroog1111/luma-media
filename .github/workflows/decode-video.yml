@@ -1,0 +1,30 @@
+name: Decode video
+on:
+  workflow_dispatch:
+jobs:
+  decode:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Concatenate parts and decode base64 to MP4
+        run: |
+          mkdir -p video
+          ls -la b64/ma-lesson-promo-4k.mp4.part*.b64.txt
+          cat $(ls b64/ma-lesson-promo-4k.mp4.part*.b64.txt | sort) | base64 -d > video/ma-lesson-promo-4k.mp4
+          echo "decoded video/ma-lesson-promo-4k.mp4 $(file -b video/ma-lesson-promo-4k.mp4) $(wc -c < video/ma-lesson-promo-4k.mp4) bytes"
+          sha256sum video/ma-lesson-promo-4k.mp4
+          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height -show_entries format=duration,size -of compact video/ma-lesson-promo-4k.mp4
+          file -b video/ma-lesson-promo-4k.mp4 | grep -q "MP4" || { echo "Not an MP4"; exit 1; }
+      - name: Commit video
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add video/ma-lesson-promo-4k.mp4
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Add decoded Ma lesson 4K promo video"
+            git push
+          fi
